@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="cs" data-type="software" data-radius="sharp" data-ground="sky" data-buttons="block" data-motion data-style="plakat">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vimmi: poznámky, úkoly a kalendář s AI pro Windows, Mac, Linux a iPhone</title>
+<meta name="description" content="Vimmi ukládá poznámky jako soubory Markdown na tvém počítači, dělá z nich přehled dne a kalendář a AI asistent je umí rovnou upravit. Zdarma, bez účtu.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vimmi: poznámky, úkoly a kalendář s AI">
+<meta property="og:description" content="Aplikace na poznámky v obyčejných souborech Markdown, s kalendářem a AI asistentem. Zdarma pro Windows, Mac, Linux a iPhone.">
+<meta property="og:image" content="https://gerchanisko.github.io/vimmi/share.jpg">
+<meta property="og:url" content="https://gerchanisko.github.io/vimmi/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="canonical" href="https://gerchanisko.github.io/vimmi/">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  /* Plakát: white paper, black ink, signal red */
+  --p-bg: #ffffff; --p-surface: #f1f1f1; --p-ink: #0a0a0a; --p-muted: #3d3d3d;
+  --p-accent: #e8200f; --p-accent-ink: #ffffff; --p-action: #e8200f; --p-action-ink: #ffffff;
+  --p-inv-bg: #0a0a0a; --p-inv-surface: #1c1c1c; --p-inv-ink: #ffffff; --p-inv-muted: #c4c4c4;
+  --p-inv-accent: #ff3b2a; --p-inv-accent-ink: #0a0a0a; --p-inv-action: #ff3b2a; --p-inv-action-ink: #0a0a0a;
+  --font-display: "Archivo Black", "Archivo", system-ui, sans-serif;
+  --font-text: "Archivo", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.025em;
+  --display-tracking-xl: -0.035em;
+  --display-stretch: 100%;
+  --line-w: 3px;
+}
+</style>
+<style>
+/* dark mode (the default): the same poster at night, black paper, white ink, red */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --p-bg: #0a0a0a; --p-surface: #171717; --p-ink: #ffffff; --p-muted: #bdbdbd;
+  --p-accent: #ff3b2a; --p-accent-ink: #0a0a0a; --p-action: #ff3b2a; --p-action-ink: #0a0a0a;
+  --p-inv-bg: #ff3b2a; --p-inv-surface: #ff5848; --p-inv-ink: #0a0a0a; --p-inv-muted: #2a0905;
+  --p-inv-accent: #0a0a0a; --p-inv-accent-ink: #ffffff; --p-inv-action: #0a0a0a; --p-inv-action-ink: #ffffff;
+}
+html[data-ground] { --ground-bg: #f1f1f1; --ground-surface: #e4e4e4; --ground-ink: #0a0a0a; --ground-muted: #3d3d3d; --ground-accent: #e8200f; }
+html[data-ground][data-theme="dark"] { --ground-bg: #171717; --ground-surface: #222; --ground-ink: #fff; --ground-muted: #bdbdbd; --ground-accent: #ff3b2a; }
+html[data-theme="dark"] .nav__logo path { fill: currentColor; }
+/* the feature panels stay daylight in dark mode: lit grounds behind white UI, like windows on the slate page */
+html[data-theme="dark"] #funkce .panel { --bg: #ffffff; --surface: #f1f1f1; --card: #f1f1f1; --line: rgb(10 10 10 / .14); --ink: #0a0a0a; --muted: #3d3d3d; --accent: #e8200f; --accent-ink: #fff;
+  --fx-bg: #ffffff; --fx-surface: #f1f1f1; --fx-ink: #0a0a0a; --fx-muted: #3d3d3d; --fx-accent: #e8200f; --fx-accent-ink: #fff; color: #0a0a0a; }
+@media (max-width: 639px) {
+  html[data-theme="dark"] #funkce .panel { background: #f1f1f1 !important; }
+  html[data-theme="dark"] #funkce .panel > canvas { display: none !important; }
+}
+html[data-theme="dark"] footer.closing { --action: var(--p-action); --action-ink: var(--p-action-ink); }
+.theme-toggle { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 0; border: 1px solid color-mix(in oklab, var(--ink) 16%, transparent); background: transparent; color: var(--ink); cursor: pointer; transition: background .2s, transform .15s; }
+.theme-toggle:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
+.theme-toggle:active { transform: scale(.94); }
+.theme-toggle svg { width: 18px; height: 18px; }
+.theme-toggle .i-sun { display: none; }
+html[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+html[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/doc/fragment.css">
+<link rel="stylesheet" href="assets/ui/chat/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/ui/integrations/fragment.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
+<script>(function(){var t="dark";try{t=localStorage.getItem("vimmi-theme")||"dark"}catch(e){}document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#0a0a0a":"#ffffff"})()</script>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/iris-opens/moment.js">
+<link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
+<style>
+  /* the client's logo beside the name (its own colours: black V, violet dot) */
+  .nav__logo svg { width: 24px; height: 24px; flex: none; }
+  .nav__logo { display: inline-flex; align-items: center; gap: 10px; }
+
+  /* hero: the Vimmi window drawn in HTML, on the lit ground of the art frame */
+  .d-win { background: #fff; color: #1d2328; border-radius: 12px; overflow: hidden; font: 400 14px/1.4 var(--font-text);
+           box-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 24px 60px -28px rgb(0 0 0 / .45); text-align: left; }
+  .d-win__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid rgb(0 0 0 / .07); font-size: 13px; color: #5d6268; }
+  .d-win__dots { display: flex; gap: 6px; } .d-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #dcdfe2; }
+  .d-win__body { display: grid; grid-template-columns: 160px 1fr; min-height: 460px; }
+  .d-side { padding: 14px 10px; border-right: 1px solid rgb(0 0 0 / .07); display: grid; align-content: start; gap: 2px; font-size: 13px; color: #4d5257; }
+  .d-side > span { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 7px; }
+  .d-side > span.is-on { background: rgb(0 0 0 / .05); color: #16181a; font-weight: 500; }
+  .d-side > span i { width: 14px; height: 14px; border-radius: 4px; background: currentColor; opacity: .3; flex: none; }
+  .d-side .d-side__label { color: #6f757b; height: 26px; margin-top: 8px; }
+  .d-main { padding: 16px 18px; display: grid; align-content: start; gap: 12px; min-width: 0; }
+  .d-main__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .d-main__head h4 { font: 600 16px/1.2 var(--font-text); margin: 0; color: inherit; }
+  .d-btn { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 7px; background: #1d2328; color: #fff; font-size: 13px; font-weight: 500; }
+  .d-tabs { display: flex; gap: 4px; font-size: 13px; } .d-tabs span { padding: 4px 10px; border-radius: 99px; color: #5f656b; } .d-tabs span.is-on { background: rgb(0 0 0 / .06); color: #16181a; font-weight: 500; }
+  .d-rows { display: grid; border-top: 1px solid rgb(0 0 0 / .07); }
+  .d-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) 56px 96px; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid rgb(0 0 0 / .07); font-size: 13px; }
+  .d-check { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid #b8bec3; }
+  .d-check.is-done { background: #e8200f; border-color: #e8200f; }
+  .d-row b { display: block; font-weight: 500; color: #16181a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-row.is-done b { color: #6f757b; text-decoration: line-through; }
+  .d-row small { color: #6f757b; font-size: 13px; }
+  .d-row .num { text-align: right; color: #5f656b; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .d-chip { justify-self: end; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 13px; font-weight: 500; background: #ededed; color: #0a0a0a; white-space: nowrap; }
+  .d-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .d-chip--warm { background: #0a0a0a; color: #fff; }
+  .d-chip--red { background: #e8200f; color: #fff; }
+  .d-card { background: #fff; color: #16181a; border-radius: 12px; padding: 14px 16px; font: 400 14px/1.4 var(--font-text); text-align: left;
+            box-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 18px 44px -20px rgb(0 0 0 / .45); }
+  .d-card h5 { margin: 0; font: 600 14px/1.3 var(--font-text); }
+  .d-card__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .d-note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; color: #3d4247; border-top: 1px solid rgb(0 0 0 / .06); }
+  .d-note__line i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #e8200f; color: #fff; font-style: normal; font-size: 12px; font-weight: 700; }
+  .d-note__line i.q { background: #eef0f2; color: #3d4247; }
+  .d-note__line b { font-weight: 500; color: #16181a; }
+  .hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
+  .ly-piece--main .d-main { padding-right: var(--ly-cut-room); }
+  .hero__proof { font-size: var(--t-small); color: var(--muted); }
+  @media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 270px; } }
+  @media (max-width: 639px) { .d-row:nth-child(n+3) { display: none; } .d-tabs { display: none; } .d-win__body { grid-template-columns: 1fr; } .d-side { display: none; } .d-row { grid-template-columns: 18px minmax(0, 1fr) 84px; } .d-row .num { display: none; } }
+
+  /* app-frame: the notes list beside the open note, as one window */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  .app .ui-doc { width: 100%; padding: 32px 40px; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+    .app .ui-doc { padding: 20px; }
+  }
+
+  /* features: one panel height for the group */
+  #funkce .panel { --p-h: 260px; }
+  @media (max-width: 639px) { #funkce .panel { --p-h: 200px; } #funkce .ui-chat__day { display: none; } #funkce .stage { --fade-h: 40px; } }
+
+  /* the phone: the real screenshot rising out of the frame's foot */
+  .phone-shot { width: 300px; border-radius: 36px; border: 8px solid #10181c; background: #10181c; box-shadow: 0 30px 70px -30px rgb(0 0 0 / .7); overflow: hidden; }
+  .phone-shot img { display: block; width: 100%; height: auto; border-radius: 28px; }
+  @media (max-width: 639px) { .phone-shot { width: 220px; border-width: 6px; border-radius: 28px; } .phone-shot img { border-radius: 22px; } }
+
+  /* downloads: rows with real icons, the install command wraps under its row */
+  .otazky-stats { margin-top: var(--s-7); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dl-rows { list-style: none; margin: var(--s-7) 0 0; padding: 0; display: grid; }
+  .dl-rows > li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s-4); padding: var(--s-4) 0; border-top: 1px solid color-mix(in oklab, var(--ink) 13%, transparent); }
+  .dl-rows__text { display: grid; gap: var(--s-2); justify-items: start; }
+  .dl-rows__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); }
+  .dl-cmd { display: block; width: 100%; padding: 10px 14px; border-radius: var(--r-sm); background: color-mix(in oklab, var(--ink) 7%, transparent); color: var(--ink); font: 400 14px/1.5 var(--font-mono); word-break: break-all; }
+  .dl-shot { display: block; width: 1000px; max-width: none; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 24px 60px -28px rgb(0 0 0 / .45); }
+  @media (max-width: 639px) { .dl-rows__links .btn { width: auto; } #stahnout .frame--split { --ratio: 150%; } #stahnout .dl-shot { width: 760px; } }
+  /* the open note drawn as Vimmi renders it: links underlined, tags as chips, tasks with boxes */
+  .ui-doc u { text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); text-underline-offset: 3px; }
+  .doc-tag { display: inline-block; padding: 0 6px; border-radius: 0; background: #0a0a0a; color: #fff; font-size: .92em; }
+  .doc-task { display: flex; align-items: center; gap: 8px; }
+  .doc-task::before { content: ""; width: 13px; height: 13px; flex: none; border-radius: 3px; border: 1.5px solid #b8bec3; }
+  .doc-task.is-done { color: #7b8086; text-decoration: line-through; }
+  .doc-task.is-done::before { background: #e8200f; border-color: #e8200f; }
+  .phone-facts { margin: var(--s-5) 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
+
+
+  /* ---------- Plakát: the poster look (thick black rules, square corners, red offset shadows) ---------- */
+  h1, h2 { text-transform: uppercase; }
+  h2 { line-height: .98; }
+  .nav { border-bottom: var(--line-w) solid var(--ink); }
+  .btn { font-weight: 700; letter-spacing: .01em; }
+  .btn--secondary { border-width: var(--line-w); }
+  :is(.card, .ui.app, .frame, .panel, .dl-shot, .phone-shot, .d-card) { border-radius: 0 !important; }
+  .ui.app { border: var(--line-w) solid var(--ink); }
+  /* feature panels: flat paper with a black rule instead of the painted ground */
+  #funkce .panel { background: #f1f1f1 !important; border: var(--line-w) solid var(--ink); }
+  #funkce .panel > canvas { display: none !important; }
+  html[data-theme="dark"] #funkce .panel { border-color: #ffffff; }
+  #telefon h2 { margin-bottom: var(--s-5); }
+  .ui.app { box-shadow: 14px 14px 0 var(--accent); }
+  .dl-shot { box-shadow: 0 0 0 var(--line-w) #0a0a0a, 14px 14px 0 var(--accent); }
+  .d-win, .d-card { border-radius: 0; box-shadow: none; border: var(--line-w) solid #0a0a0a; }
+  .d-btn, .d-check, .d-chip { border-radius: 0; }
+  .d-win__dots i { border-radius: 0; background: #0a0a0a; }
+  .d-win__dots i:first-child { background: #e8200f; }
+
+  /* hero, layout C: the giant headline, the window cropped into the bottom-right corner */
+  .hero-poster { position: relative; overflow: hidden; padding-block: clamp(36px, 5vw, 72px) 0; border-bottom: var(--line-w) solid var(--ink); }
+  main > .hero-poster > .wrap { display: block !important; height: auto; }
+  .hero-poster h1 { font: 400 clamp(46px, 7vw, 116px)/.9 var(--font-display); letter-spacing: -.035em; margin: 0; max-width: 13ch; text-wrap: balance; }
+  .hero-poster h1 .r { color: var(--accent); }
+  .hero-poster__row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-7); margin-top: clamp(24px, 3vw, 44px); }
+  .hero-poster__text { padding-bottom: clamp(48px, 7vw, 120px); }
+  .hero-poster .hero__lead { font-size: clamp(17px, .5vw + 14px, 20px); line-height: 1.5; max-width: 42ch; margin: 0; }
+  .hero-poster .btn-row { margin-top: var(--s-6); }
+  .hero-poster .hero__proof { margin-top: var(--s-5); }
+  .hero-poster__art { position: relative; min-height: 420px; }
+  .poster-win { position: absolute; left: 0; top: 8px; width: 920px; transform: rotate(-4deg); transform-origin: top left; box-shadow: 18px 18px 0 var(--accent) !important; }
+  .poster-win .d-win__body { min-height: 520px; }
+  .poster-note { position: absolute; left: -48px; top: 300px; width: 300px; z-index: 2; transform: rotate(2deg); box-shadow: 10px 10px 0 #0a0a0a !important; }
+  html[data-theme="dark"] .poster-note { box-shadow: 10px 10px 0 var(--accent) !important; }
+  @media (max-width: 1023px) {
+    .hero-poster__row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .hero-poster__text { padding-bottom: var(--s-6); }
+    .hero-poster__art { min-height: 380px; margin-inline: calc(-1 * var(--s-4)); }
+    .poster-win { left: var(--s-5); width: 760px; top: 24px; }
+    .poster-note { left: var(--s-4); top: auto; bottom: 28px; width: 270px; }
+  }
+  @media (max-width: 639px) {
+    .hero-poster__art { min-height: 330px; }
+    .poster-win { width: 560px; }
+    .poster-note { width: 250px; bottom: 20px; }
+  }
+
+  /* the learning section's door above the footer */
+  .skola-band { border-top: var(--line-w) solid var(--ink); padding-block: clamp(36px, 5vw, 64px); }
+  .skola-band__in { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-6); align-items: center; }
+  .skola-band__text { margin: 0; font-size: clamp(17px, .5vw + 14px, 20px); max-width: 46ch; }
+  .skola-band__btn { display: inline-flex; align-items: center; gap: 14px; padding: 22px 30px; background: var(--accent); color: var(--accent-ink); font: 400 clamp(20px, 1.6vw + 12px, 30px)/1.1 var(--font-display); text-transform: uppercase; letter-spacing: -.01em; text-decoration: none; box-shadow: 10px 10px 0 var(--ink); transition: transform .15s, box-shadow .15s; }
+  .skola-band__btn svg { width: 22px; height: 22px; flex: none; transition: transform .15s; }
+  .skola-band__btn:hover { transform: translate(-2px, -2px); box-shadow: 12px 12px 0 var(--ink); }
+  .skola-band__btn:hover svg { transform: translateX(4px); }
+  .skola-band__btn:active { transform: translate(4px, 4px); box-shadow: 4px 4px 0 var(--ink); }
+  @media (max-width: 820px) { .skola-band__in { grid-template-columns: minmax(0, 1fr); } .skola-band__btn { justify-content: space-between; } }
+</style>
+</head>
+<body>
+<!-- type: software (site-kind software)
+     deal: hero collage, nav nav-centre, close close-type, footer footer-statement, rhythm dark-band,
+           buttons pill, mark: the client's own logo (dealt ring, replaced), palette cool-white-slate
+           (soot-pale-lime skipped: its near-black ground hides the logo's black V), type bricolage,
+           ground sky, effect gradient-mesh in the hero art, card grounds painterly-landscape
+     moments: iris-opens on the dark band (#telefon), counter-rolls on the proof figures in #otazky -->
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Přeskočit na obsah</a>
+    <a class="nav__logo" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h5l5 10 1.75-3.5h5L14 20h-4z" fill="currentColor"/><circle cx="18.38" cy="6.24" r="2.24" fill="#6D63FF"/></svg>Vimmi</a>
+    <nav class="nav__links" aria-label="Hlavní">
+      <div class="nav__item"><a class="nav__link" href="#aplikace">Aplikace</a></div>
+      <div class="nav__item"><a class="nav__link" href="#funkce">Funkce</a></div>
+      <div class="nav__item"><a class="nav__link" href="#telefon">Telefon</a></div>
+      <div class="nav__item"><a class="nav__link" href="#otazky">Otázky</a></div>
+    </nav>
+    <div class="nav__actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Přepnout světlý a tmavý režim"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+      <a class="nav__link" href="navod.html">Návod</a>
+      <a class="btn btn--primary" href="#stahnout">Stáhnout Vimmi</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero-poster" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
+      <h1 id="hero-h">Poznámky, úkoly a <span class="r">kalendář</span> s&nbsp;AI</h1>
+      <div class="hero-poster__row">
+        <div class="hero-poster__text">
+          <p class="hero__lead">Vimmi ukládá poznámky jako obyčejné soubory Markdown na tvém počítači a skládá z nich přehled dne, kalendář a projekty. AI asistent do nich umí rovnou zapisovat.</p>
+          <div class="btn-row"><a class="btn btn--primary" href="#stahnout">Stáhnout Vimmi<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="https://gerchanisko.github.io/vimmi-app/">Otevřít v prohlížeči</a></div>
+          <p class="hero__proof">Zdarma pro Windows, Mac, Linux a iPhone. Otevřený kód pod licencí GPL-3.0.</p>
+        </div>
+        <div class="hero-poster__art" role="img" aria-label="Okno Vimmi s dnešními úkoly a asistent, který zapsal doktora do kalendáře">
+        <div class="poster-win d-win" aria-hidden="true">
+          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>Vimmi · Moje poznámky</span></div>
+          <div class="d-win__body">
+            <div class="d-side">
+              <span class="is-on"><i></i>Dnes</span><span><i></i>Úkoly</span><span><i></i>Kalendář</span><span><i></i>Projekty</span><span><i></i>Graf</span>
+              <span class="d-side__label">Složky</span><span><i></i>Projekty</span><span><i></i>Deník</span><span><i></i>Recepty</span>
+            </div>
+            <div class="d-main">
+              <div class="d-main__head"><h4>Dobrý den.</h4><span class="d-btn">Nová poznámka</span></div>
+              <div class="d-tabs"><span class="is-on">Dnes 3</span><span>Příštích 7 dní 6</span><span>Po termínu 1</span></div>
+              <div class="d-rows">
+                <div class="d-row"><span class="d-check"></span><div><b>Napsat texty k funkcím</b><small>Projekty · Web Vimmi</small></div><span class="num">dnes</span><span class="d-chip d-chip--red">Priorita 1</span></div>
+                <div class="d-row"><span class="d-check"></span><div><b>Doktor</b><small>Kalendář · Poliklinika</small></div><span class="num">10:00</span><span class="d-chip">Událost</span></div>
+                <div class="d-row is-done"><span class="d-check is-done"></span><div><b>Ranní procházka</b><small>Deník</small></div><span class="num">dnes</span><span class="d-chip">Hotovo</span></div>
+                <div class="d-row"><span class="d-check"></span><div><b>Přehlásit adresu na úřadě</b><small>Projekty · Stěhování</small></div><span class="num">pá</span><span class="d-chip d-chip--warm">Priorita 2</span></div>
+                <div class="d-row"><span class="d-check"></span><div><b>Zkontrolovat přístupnost</b><small>Projekty · Web Vimmi</small></div><span class="num">so</span><span class="d-chip">Úkol</span></div>
+                <div class="d-row"><span class="d-check"></span><div><b>Rezervovat chatu</b><small>Cesty · Krkonoše</small></div><span class="num">út</span><span class="d-chip">Úkol</span></div>
+                <div class="d-row"><span class="d-check"></span><div><b>Zabalit knihovnu</b><small>Projekty · Stěhování</small></div><span class="num">po</span><span class="d-chip">Úkol</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="poster-note d-card" aria-hidden="true" data-ly-steps="700">
+          <div class="d-card__row"><h5>Asistent</h5><span class="d-chip" data-step data-step-at="4">Hotovo</span></div>
+          <div class="d-note__line" data-step><i class="q">?</i><span>Zítra v 10 mám <b>doktora</b></span></div>
+          <div class="d-note__line" data-step><i>✓</i><span>Přidáno do kalendáře: <b>úterý 10:00</b></span></div>
+          <div class="d-note__line" data-step><i>✓</i><span>Připomínka <b>15 minut</b> předem</span></div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="aplikace" aria-labelledby="aplikace-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <h2 id="aplikace-h" class="span-5">Všechny poznámky v jednom okně</h2>
+        <p class="span-6 start-7">Vlevo složky a poznámky, vpravo otevřená stránka s odkazy na další poznámky, štítky a úkoly. Když ji asistent upraví, uvidíš přesně, co změnil. <a class="link" href="navod.html#pocitac">Přečíst návod k počítači</a></p>
+      </div>
+      <div class="ui app fill" role="img" aria-label="Okno Vimmi: seznam poznámek ve složkách a otevřená poznámka Web Vimmi s úkolem, který přidal asistent" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Koncept" data-work="Upravuje AI" data-done="Uloženo">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Moje poznámky <i>/</i> <b>Projekty</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Hledat</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 3.5h10v9H3z"/><path d="M3 6.5h10"/></svg>Dnes<em>3</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Úkoly<em>14</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Kalendář</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="4" cy="8" r="1.6"/><circle cx="12" cy="4" r="1.6"/><circle cx="12" cy="12" r="1.6"/><path d="m5.4 7.3 5.2-2.6M5.4 8.7l5.2 2.6"/></svg>Graf</span>
+                <span class="ui-win__label">Složky</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Projekty</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Deník</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Složka</span><span>Poznámka</span><span>Stav</span><span>Změna</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">PR</span><span class="ui-win__who">Projekty</span><span class="ui-win__sub">Web Vimmi · 2/6 hotovo</span><span class="ui-win__st is-done" data-st>Uloženo</span><span class="ui-win__age">2 min</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">DE</span><span class="ui-win__who">Deník</span><span class="ui-win__sub">Pondělí 23. listopadu</span><span class="ui-win__st is-done" data-st>Uloženo</span><span class="ui-win__age">8 min</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">KA</span><span class="ui-win__who">Kalendář</span><span class="ui-win__sub">Doktor · úterý 10:00</span><span class="ui-win__st is-done" data-st>Uloženo</span><span class="ui-win__age">9 min</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">PR</span><span class="ui-win__who">Projekty</span><span class="ui-win__sub">Stěhování · 4 úkoly</span><span class="ui-win__st" data-st>Koncept</span><span class="ui-win__age">1 h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">CE</span><span class="ui-win__who">Cesty</span><span class="ui-win__sub">Krkonoše, chata v únoru</span><span class="ui-win__st is-done" data-st>Uloženo</span><span class="ui-win__age">včera</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">ČT</span><span class="ui-win__who">Čtení</span><span class="ui-win__sub">Hluboká práce, poznámky</span><span class="ui-win__st is-done" data-st>Uloženo</span><span class="ui-win__age">včera</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">RE</span><span class="ui-win__who">Recepty</span><span class="ui-win__sub">Babiččin štrúdl</span><span class="ui-win__st is-done" data-st>Uloženo</span><span class="ui-win__age">pá</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">OS</span><span class="ui-win__who">Osobní</span><span class="ui-win__sub">Cíle 2026</span><span class="ui-win__st" data-st>Koncept</span><span class="ui-win__age">čt</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">NÁ</span><span class="ui-win__who">Nápady</span><span class="ui-win__sub">Aplikace na čtení knih</span><span class="ui-win__st is-done" data-st>Uloženo</span><span class="ui-win__age">st</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">PR</span><span class="ui-win__who">Projekty</span><span class="ui-win__sub">Schůzka – web</span><span class="ui-win__st is-done" data-st>Uloženo</span><span class="ui-win__age">út</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-doc" data-ui="doc">
+            <article class="ui-doc__page">
+              <div class="ui-doc__label">Projekty / Web Vimmi.md</div>
+              <div class="ui-doc__title">Web Vimmi</div>
+              <div class="ui-doc__text">Nový web, který ukáže skutečnou aplikaci. Inspirace v <u>Nápady</u> a ze <u>schůzky s týmem</u>. <span class="doc-tag">#web</span> <span class="doc-tag">#design</span></div>
+              <div class="ui-doc__text"><span class="doc-task is-done">Navrhnout novou úvodní stránku</span><span class="doc-task is-done">Nafotit snímky aplikace</span><span class="doc-task"><mark class="ui-doc__mark is-on">Napsat texty k funkcím</mark> <span class="doc-tag">pátek</span></span></div>
+              <div class="ui-doc__text"><span class="doc-task">Sekce o soukromí a datech</span><span class="doc-task"><mark class="ui-doc__mark" data-kind="Odkaz" data-msg="Propojeno s poznámkou Design systém." data-where="2 zpětné odkazy">Zkontrolovat přístupnost</mark> <span class="doc-tag">sobota</span></span></div>
+              <div class="ui-doc__text"><span class="doc-task">Připravit náhled pro sociální sítě</span><span class="doc-task">Poslat texty ke kontrole</span></div>
+              <div class="ui-doc__text">Barvy podle <u>Design systém</u>. Fotky vkládám z telefonu rovnou do poznámky, velké se samy zmenší.</div>
+              <div class="ui-doc__text">Poslední verze je uložená v historii, takže úpravu od asistenta jde vrátit jedním klikem.</div>
+            </article>
+            <aside class="ui-doc__note ui-panel is-on" aria-live="polite">
+              <div class="ui-doc__kind"><span class="ui-doc__dot"></span><span data-doc-kind>Asistent</span></div>
+              <div class="ui-doc__msg" data-doc-msg>Přidal úkol s termínem v pátek a prioritou 1.</div>
+              <div class="ui-doc__where" data-doc-where>Před 2 minutami · lze vrátit v historii</div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="funkce" aria-labelledby="funkce-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="funkce-h">Vimmi pracuje s tvými poznámkami. <span class="muted">Kalendář, historie, synchronizace a AI.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Zapisuje schůzky do kalendáře</h3>
+            <p>Napiš asistentovi „zítra v 10 mám doktora“ a událost je v kalendáři i s připomínkou 15 minut předem.</p>
+            <div class="panel" data-fx="painterly-landscape" data-fx-seed="21" data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:16px" data-ui-loop>
+                <div class="ui ui-panel ui-chat" data-ui="chat">
+                  <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">Asistent</div><span class="ui-chat__online">Gemini</span><span class="ui-spacer"></span></div>
+                  <div class="ui-chat__body">
+                    <div class="ui-chat__day">Dnes, 8:12</div>
+                    <div class="ui-msg ui-msg--me" data-chat-q><span class="ui-msg__text">Zítra v 10 mám doktora</span></div>
+                    <div class="ui-msg ui-msg--bot" data-chat-a>
+                      <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
+                      <span class="ui-msg__col">
+                        <span class="ui-chat__typing" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <span class="ui-chat__answer">Hotovo. Doktor je v kalendáři na <b>úterý 10:00</b>, připomenu ti ho v 9:45.</span>
+                        <span class="ui-chat__srcs"><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 3.5h10v9H3z"/><path d="M3 6.5h10"/></svg>Kalendář/2026-11-24 Doktor.md</span></span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="ui-chat__input"><span class="ui-chat__ph">Napiš zprávu</span><span class="ui-chat__send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Historie verzí u každé poznámky</h3>
+            <p>Před každou úpravou od asistenta si Vimmi uloží předchozí text. Obnovíš ho jedním klikem.</p>
+            <div class="panel" data-fx="painterly-landscape" data-fx-seed="22" data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:32px;--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
+                <div class="ui ui-notify" data-ui="notify">
+                  <ul class="ui-notify__list" data-notify-list>
+                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.5-3.5"/><path d="M3 3v2.5h2.5"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Před úpravou od AI<time>14:46</time></span><span class="ui-note__body">Web Vimmi, 6 řádků</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Obnovit</span></li>
+                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 11.5 11 4.5M9 4.5h2v2"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Tvoje úpravy<time>14:30</time></span><span class="ui-note__body">Web Vimmi, 2 řádky</span></span></li>
+                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4.5 12.5h7a3 3 0 0 0 .4-6 4 4 0 0 0-7.7 1A2.5 2.5 0 0 0 4.5 12.5z"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Uloženo na GitHubu<time>včera</time></span><span class="ui-note__body">Z iPhonu</span></span></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6 m-nolift">
+          <h3>Synchronizace přes tvůj GitHub</h3>
+          <p>Poznámky leží v soukromém repozitáři na tvém účtu. Počítač a telefon se srovnají do 15 sekund.</p>
+          <div class="panel"><div class="dg" data-diagram><script type="application/json">{"layout": "hub", "alt": "Soukromý repozitář na GitHubu spojuje Windows, Linux, iPhone a Android.", "center": {"label": "Tvůj repozitář", "icon": "github"}, "spokes": [{"label": "Windows", "icon": "windows"}, {"label": "Linux", "icon": "linux-tux"}, {"label": "iPhone", "icon": "apple"}, {"label": "Android", "icon": "android"}]}</script></div></div>
+        </article>
+        <article class="card card--row card--open span-6 m-nolift">
+          <h3>Pracuje s Claude, Gemini i Ollamou</h3>
+          <p>Vložíš vlastní klíč. Gemini má bezplatnou úroveň a Ollama běží jen na tvém počítači.</p>
+          <div class="panel" data-fx="painterly-landscape" data-fx-seed="24" data-fx-params='{"drift":0}'>
+            <div class="stage stage--fade-b"><div class="at-corner" style="--ax:32px;--ay:40px">
+              <div class="ui ui-panel ui-apps" data-ui="integrations">
+                <div class="ui-head"><div class="ui-title">Poskytovatel AI</div><span class="ui-spacer"></span><div class="ui-meta" data-apps-count>3 nastavené</div></div>
+                <ul class="ui-apps__list">
+                  <li class="ui-app is-on"><span class="ui-logo ui-logo--sm"><img src="assets/icons/claude.svg" alt=""></span><span class="ui-app__text"><span class="ui-app__name">Claude</span><span class="ui-app__sub">Doporučený, s hledáním na webu</span></span><span class="ui-app__state"><span class="ui-chip ui-app__on">Klíč</span><button class="ui-btn ui-btn--ghost ui-btn--sm ui-app__connect" type="button" tabindex="-1"><span class="ui-spin ui-app__spin" aria-hidden="true"></span><span>Vložit</span></button></span></li>
+                  <li class="ui-app" data-apps-target><span class="ui-logo ui-logo--sm"><img src="assets/icons/gemini.svg" alt=""></span><span class="ui-app__text"><span class="ui-app__name">Gemini</span><span class="ui-app__sub">Bezplatná úroveň, i v telefonu</span></span><span class="ui-app__state"><span class="ui-chip ui-app__on">Klíč</span><button class="ui-btn ui-btn--ghost ui-btn--sm ui-app__connect" type="button" tabindex="-1"><span class="ui-spin ui-app__spin" aria-hidden="true"></span><span>Vložit</span></button></span></li>
+                  <li class="ui-app is-on"><span class="ui-logo ui-logo--sm"><img src="assets/icons/openrouter.svg" alt=""></span><span class="ui-app__text"><span class="ui-app__name">OpenRouter</span><span class="ui-app__sub">Stovky modelů jedním klíčem</span></span><span class="ui-app__state"><span class="ui-chip ui-app__on">Klíč</span><button class="ui-btn ui-btn--ghost ui-btn--sm ui-app__connect" type="button" tabindex="-1"><span class="ui-spin ui-app__spin" aria-hidden="true"></span><span>Vložit</span></button></span></li>
+                  <li class="ui-app is-on"><span class="ui-logo ui-logo--sm"><img src="assets/icons/ollama.svg" alt=""></span><span class="ui-app__text"><span class="ui-app__name">Ollama</span><span class="ui-app__sub">Lokálně, bez internetu</span></span><span class="ui-app__state"><span class="ui-chip ui-app__on">Běží</span><button class="ui-btn ui-btn--ghost ui-btn--sm ui-app__connect" type="button" tabindex="-1"><span class="ui-spin ui-app__spin" aria-hidden="true"></span><span>Vložit</span></button></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="telefon" data-moment="iris-opens" data-moment-opts='{"from": "base"}' aria-labelledby="telefon-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5">
+          <h2 id="telefon-h">Vimmi v telefonu. <span class="muted">Bez App Storu.</span></h2>
+          <p class="t-lead">Webová aplikace v prohlížeči umí totéž co verze pro počítač: poznámky, úkoly, kalendář i asistenta. Přidáš si ji na plochu a funguje i bez signálu.</p>
+          <ul class="phone-facts">
+            <li>Synchronizace přes tvůj GitHub každých 15 sekund</li>
+            <li>Fotky z galerie nebo fotoaparátu rovnou do poznámky</li>
+            <li>Události v kalendáři telefonu, i s připomínkami</li>
+          </ul>
+          <p><a class="link" href="https://gerchanisko.github.io/vimmi-app/">Otevřít webovou aplikaci</a></p>
+        </div>
+        <div class="frame frame--split span-6 start-7">
+          <div class="stage stage--fade-b"><div class="at-rise" style="--w:300px;--ay:56px;--ax:calc(50% - 150px)">
+            <div class="phone-shot"><img src="assets/screenshots/phone-today-600.webp" width="600" height="1298" alt="Vimmi na iPhonu: přehled Dnes s úkoly na příštích 7 dní" loading="lazy" data-source="client" data-subject="Vimmi na iPhonu"></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="stahnout" style="--hm: 2" aria-labelledby="stahnout-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5">
+          <h2 id="stahnout-h">Vimmi ke stažení. <span class="muted">Aktualizuje se sama.</span></h2>
+          <ul class="dl-rows">
+            <li><span class="ic-tile ic-48"><img class="ic ic-28" src="assets/icons/windows.svg" alt="" width="28" height="28"></span><span class="dl-rows__text"><span class="t-card">Windows</span><span>Instalátor .exe. Při varování zvol Další informace, Přesto spustit.</span><a class="link" href="https://github.com/gerchanisko/vimmi-app/releases/latest/download/Vimmi-Setup.exe">Stáhnout pro Windows</a></span></li>
+            <li><span class="ic-tile ic-48"><img class="ic ic-28" src="assets/icons/linux-tux.svg" alt="" width="24" height="28"></span><span class="dl-rows__text"><span class="t-card">Linux</span><span>Ubuntu, Debian, Fedora, Arch i openSUSE. Příkaz vlož do terminálu:</span><code id="install-cmd" class="dl-cmd">curl -fsSL https://raw.githubusercontent.com/gerchanisko/vimmi-app/main/install.sh | bash</code><span class="dl-rows__links"><button class="btn btn--secondary" type="button" data-copy="#install-cmd">Kopírovat příkaz</button><a class="link" href="https://github.com/gerchanisko/vimmi-app/releases/latest/download/Vimmi.AppImage">Stáhnout AppImage</a></span></span></li>
+            <li><span class="ic-tile ic-48"><img class="ic ic-28 ic-ink" src="assets/icons/apple.svg" alt="" width="23" height="28"></span><span class="dl-rows__text"><span class="t-card">Mac</span><span>macOS 11 a novější, Intel i Apple silicon. Otevři .dmg a přetáhni Vimmi do Aplikací. Poprvé ho povol v Nastavení systému, Soukromí a zabezpečení.</span><span class="dl-rows__links"><a class="link" href="https://github.com/gerchanisko/vimmi-app/releases/latest/download/Vimmi.dmg">Stáhnout pro Mac</a><a class="link" href="navod.html#mac">Návod</a></span></span></li>
+            <li><span class="ic-tile ic-48"><svg class="ic ic-28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></span><span class="dl-rows__text"><span class="t-card">iPhone a Android</span><span>Webová aplikace v prohlížeči. Na telefonu Sdílet, Přidat na plochu.</span><a class="link" href="https://gerchanisko.github.io/vimmi-app/">Otevřít webovou aplikaci</a></span></li>
+          </ul>
+        </div>
+        <div class="frame frame--split span-6 start-7">
+          <div class="stage stage--fade-br"><div class="at-corner to-edge" style="--ax:56px;--ay:56px;--w:1000px">
+            <img class="dl-shot" src="assets/screenshots/editor-ai-1400.webp" width="1400" height="875" alt="Vimmi na počítači: poznámka Web Vimmi s úkoly a vedle panel asistenta s plánem na týden" loading="lazy" data-source="client" data-subject="Vimmi na počítači">
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="otazky" aria-labelledby="otazky-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-4">
+          <h2 id="otazky-h">Otázky</h2>
+          <p class="muted">Instalace v telefonu, nastavení synchronizace a AI krok za krokem.</p>
+          <p><a class="link" href="navod.html">Přečíst celý návod</a></p>
+          <dl class="stats otazky-stats" data-moment="counter-rolls">
+            <div><dt class="t-small muted">za aplikaci, bez předplatného</dt><dd class="t-stat">0 Kč</dd></div>
+            <div><dt class="t-small muted">mezi synchronizacemi zařízení</dt><dd class="t-stat">15 s</dd></div>
+            <div><dt class="t-small muted">poskytovatelé AI na výběr</dt><dd class="t-stat">4</dd></div>
+            <div><dt class="t-small muted">Windows, Mac, Linux a web</dt><dd class="t-stat">4</dd></div>
+          </dl>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Kolik Vimmi stojí?</h3><p>Nic. Vimmi je zdarma a kód je otevřený pod licencí GPL-3.0. AI platíš poskytovateli, jen pokud ji používáš.</p></div>
+          <div class="faq__item"><h3>Kde jsou moje poznámky uložené?</h3><p>Ve složce na tvém počítači jako soubory Markdown. Synchronizace je volitelná a vede přes tvůj vlastní GitHub.</p></div>
+          <div class="faq__item"><h3>Funguje Vimmi s Obsidianem?</h3><p>Ano. Otevři ve Vimmi stejnou složku jako v Obsidianu. Odkazy mezi poznámkami, štítky i úkoly zůstanou, jak jsou.</p></div>
+          <div class="faq__item"><h3>Potřebuju k AI placený klíč?</h3><p>Ne. Gemini Flash má bezplatnou úroveň a Ollama běží zdarma na tvém počítači. Bez klíče funguje všechno kromě asistenta.</p></div>
+          <div class="faq__item"><h3>Je Vimmi i pro Mac?</h3><p>Update mac verze pro apple silicon a taky intel je veřejně otevřená na stáhnutí.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="skola-band" aria-label="Učení na přijímačky">
+  <div class="wrap skola-band__in">
+    <p class="skola-band__text">Pro deváťáky: výklad, příklady a procvičování z češtiny a matematiky na jednotné přijímací zkoušky.</p>
+    <a class="skola-band__btn" href="/skola/">Učení na CERMAT testy pro žáky<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h8M5.5 2.5 9 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </div>
+</section>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Vimmi pro počítač i telefon</h2>
+        <p>Zdarma, bez účtu a bez našeho serveru. Windows, Mac, Linux a iPhone.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="#stahnout">Stáhnout Vimmi<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h5l5 10 1.75-3.5h5L14 20h-4z" fill="currentColor"/><circle cx="18.38" cy="6.24" r="2.24" fill="#6D63FF"/></svg>Vimmi</a>
+          <p class="footer__lede">Poznámky, úkoly a kalendář v obyčejných souborech Markdown.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Aplikace</h3><ul><li><a href="#funkce">Funkce</a></li><li><a href="#telefon">Telefon</a></li><li><a href="#stahnout">Stažení</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Pomoc</h3><ul><li><a href="navod.html">Návod</a></li><li><a href="#otazky">Otázky</a></li><li><a href="https://github.com/gerchanisko/vimmi-app/issues">Nahlásit chybu</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Kód</h3><ul><li><a href="https://github.com/gerchanisko/vimmi-app">GitHub</a></li><li><a href="https://github.com/gerchanisko/vimmi-app/releases">Vydání</a></li><li><a href="https://github.com/gerchanisko/vimmi-app/blob/main/LICENSE">Licence</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Telefon</h3><ul><li><a href="https://gerchanisko.github.io/vimmi-app/">Webová aplikace</a></li><li><a href="navod.html#iphone">iPhone</a></li><li><a href="navod.html#android">Android</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Vimmi &nbsp; Licence GPL-3.0</span>
+        <div class="socials"></div>
+        <span class="t-small">Názvy produktů a loga patří jejich vlastníkům.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/diagrams/mount.js"></script>
+<script>
+  // Light / dark toggle (dark is the default), remembered per browser.
+  document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("vimmi-theme", next); } catch {}
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.content = next === "dark" ? "#11181b" : "#f7f9fa";
+    });
+  });
+  // Copy the Linux install command.
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const el = document.querySelector(btn.dataset.copy);
+      const text = el ? el.textContent.trim() : "";
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        document.execCommand("copy");
+      }
+      const label = btn.textContent;
+      btn.textContent = "Zkopírováno";
+      setTimeout(() => (btn.textContent = label), 2000);
+    });
+  });
+</script>
+</body>
+</html>
