@@ -118,7 +118,7 @@
             <li>Pokud se objeví modré okno <b>Windows ochránil váš počítač</b> (SmartScreen), klikni na <b>Další informace</b> → <b>Přesto spustit</b>. Instalátor zatím není digitálně podepsaný.není to virus:D ten kod je veřejně otevřený ničeho jse neboj :D</li>
             <li>Projdi instalací. Vimmi pak najdeš v&nbsp;nabídce Start a&nbsp;na ploše.</li>
           </ol>
-          <p class="tip"><b>Aktualizace se instalují samy.</b> Když vyjde nová verze, Vimmi si ji na pozadí stáhne a&nbsp;nainstaluje po restartu – na Windows, Linuxu i&nbsp;v&nbsp;telefonu. Ručně: <b>Nastavení → O&nbsp;aplikaci → Zkontrolovat aktualizace</b>.</p>
+          <p class="tip"><b>Aktualizace se instalují samy.</b> Když vyjde nová verze, Vimmi si ji na pozadí stáhne a&nbsp;nainstaluje po restartu – na Windows, Macu, Linuxu i&nbsp;v&nbsp;telefonu. Ručně: <b>Nastavení → O&nbsp;aplikaci → Zkontrolovat aktualizace</b>.</p>
           <h3>Linux</h3>
           <p>Otevři terminál a&nbsp;vlož jeden příkaz. Skript si sám doinstaluje, co chybí, a&nbsp;přidá Vimmi do nabídky aplikací:</p>
           <div class="command">
@@ -127,6 +127,14 @@
             <button class="btn btn-sm copy-btn" type="button" data-copy="#cmd-linux" aria-label="Kopírovat příkaz"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span>Kopírovat</span></button>
           </div>
           <p class="muted small">Funguje na Ubuntu, Debianu, Mintu, Fedoře, Archu, Manjaru i&nbsp;openSUSE. Nové verze se pak instalují samy.</p>
+          <h3 id="mac">Mac <span class="muted">(macOS 11 a&nbsp;novější, Intel i&nbsp;Apple silicon)</span></h3>
+          <ol class="steps-big">
+            <li>Stáhni <a href="https://github.com/gerchanisko/vimmi-app/releases/latest/download/Vimmi.dmg"><b>Vimmi.dmg</b></a> a&nbsp;otevři ho.</li>
+            <li>V&nbsp;okně, které se ukáže, přetáhni <b>Vimmi</b> do složky <b>Aplikace</b>.</li>
+            <li>Spusť Vimmi z&nbsp;Aplikací nebo z&nbsp;Launchpadu. Mac napoprvé ukáže, že aplikaci nejde ověřit, a&nbsp;nespustí ji. Klikni na <b>Hotovo</b>.</li>
+            <li>Otevři <b>Nastavení systému → Soukromí a&nbsp;zabezpečení</b>, sjeď dolů a&nbsp;u&nbsp;hlášky o&nbsp;Vimmi klikni na <b>Přesto otevřít</b>. Potvrď heslem. Na starších verzích macOS stačí na Vimmi kliknout pravým tlačítkem a&nbsp;zvolit <b>Otevřít</b>.</li>
+          </ol>
+          <p class="tip"><b>Proč to Mac hlásí?</b> Vimmi zatím není podepsané u&nbsp;Applu (stojí to 99&nbsp;$ ročně). Kód je veřejný na <a href="https://github.com/gerchanisko/vimmi-app">GitHubu</a>. Povolit ho stačí jednou, další verze se pak instalují samy.</p>
           <p>Při prvním spuštění zvol <b>Vytvořit nový trezor</b> (nebo otevři existující složku s&nbsp;poznámkami, třeba z&nbsp;Obsidianu).</p>
         </section>
 
@@ -215,6 +223,7 @@
             <div><b>„Token nemá oprávnění k&nbsp;zápisu“</b><p>V&nbsp;tokenu chybí <b>Contents: Read and write</b>. Uprav token na GitHubu nebo vytvoř nový.</p></div>
             <div><b>„Token nemá přístup ke Gistům“</b><p>Kalendář v&nbsp;telefonu potřebuje u&nbsp;tokenu navíc <b>Gists: Read and write</b>. Uprav token na GitHubu (Edit → Add permissions → Gists).</p></div>
             <div><b>V&nbsp;hledání oprávnění se ukazuje „No items available“</b><p>Hledej <code>Contents</code>, ne „Read and write“ – úroveň přístupu se nastavuje až po přidání.</p></div>
+            <div><b>Mac píše, že Vimmi „nejde otevřít“ nebo „je poškozené“</b><p>Otevři <b>Nastavení systému → Soukromí a&nbsp;zabezpečení</b> a&nbsp;klikni u&nbsp;Vimmi na <b>Přesto otevřít</b>. Když tam tlačítko není, zkus Vimmi spustit ještě jednou a&nbsp;pak se do nastavení vrať. Pokud hlásí „poškozené“, spusť v&nbsp;Terminálu <code>xattr -dr com.apple.quarantine /Applications/Vimmi.app</code>.</p></div>
             <div><b>Na iPhonu chybí „Přidat na plochu“</b><p>Otevři stránku v&nbsp;<b>Safari</b> a&nbsp;v&nbsp;menu Sdílet sjeď níž; případně klepni na <i>Upravit akce</i> a&nbsp;přidej ji.</p></div>
             <div><b>Poznámky se na telefonu neobjevily</b><p>Klepni na ikonu mráčku nahoře. Pokud je červená, otevře se nastavení s&nbsp;popisem chyby.</p></div>
           </div>
