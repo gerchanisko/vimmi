@@ -148,9 +148,9 @@ function readSubjects() {
 
 const ICON_SUN = `<svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>`;
 const ICON_MOON = `<svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>`;
-const LOGO = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h5l5 10 1.75-3.5h5L14 20h-4z" fill="currentColor"/><circle cx="18.38" cy="6.24" r="2.24" fill="#7fb59a"/></svg>`;
+const LOGO = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h5l5 10 1.75-3.5h5L14 20h-4z" fill="currentColor"/><circle cx="18.38" cy="6.24" r="2.24" fill="#e8d68a"/></svg>`;
 
-function page({ title, description, crumbs, body, canonical }) {
+function page({ title, description, crumbs, body, canonical, wide = false }) {
   const trail = crumbs
     .map((c, i) => (i === crumbs.length - 1 ? `<li aria-current="page">${esc(c.label)}</li>` : `<li><a href="${c.href}">${esc(c.label)}</a></li>`))
     .join("");
@@ -167,17 +167,17 @@ function page({ title, description, crumbs, body, canonical }) {
 <meta property="og:image" content="https://vimmi.space/share.jpg">
 <link rel="canonical" href="https://vimmi.space${canonical}">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#15191b">
+<meta name="theme-color" content="#1b2420">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..700&family=Inter:wght@400..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Inter:wght@400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/skola/skola.css">
 <script>(function(){var t="dark";try{t=localStorage.getItem("vimmi-theme")||"dark"}catch(e){}document.documentElement.dataset.theme=t})()</script>
 </head>
 <body>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 <header class="top">
-  <div class="wrap top__bar">
+  <div class="wrap${wide ? " wrap--wide" : ""} top__bar">
     <a class="brand" href="/">${LOGO}Vimmi</a>
     <a class="top__link" href="/skola/">Škola</a>
     <span class="grow"></span>
@@ -185,12 +185,12 @@ function page({ title, description, crumbs, body, canonical }) {
     <button class="theme" type="button" data-theme-toggle aria-label="Přepnout světlý a tmavý režim">${ICON_SUN}${ICON_MOON}</button>
   </div>
 </header>
-<main id="obsah" class="wrap">
+<main id="obsah" class="wrap${wide ? " wrap--wide" : ""}">
 <nav class="crumbs" aria-label="Drobečková navigace"><ol><li><a href="/">Vimmi</a></li>${trail}</ol></nav>
 ${body}
 </main>
 <footer class="foot">
-  <div class="wrap">
+  <div class="wrap${wide ? " wrap--wide" : ""}">
     <p>Témata podle <a href="https://prijimacky.cermat.cz/menu/specifikace-pozadavku-k-jpz.html">Specifikace požadavků CERMAT pro školní rok ${SCHOOL_YEAR}</a> (čtyřleté obory). Výklad i úlohy jsou vlastní, nejsou převzaté z testů CERMAT. Oficiální testy najdeš na <a href="https://prijimacky.cermat.cz/">prijimacky.cermat.cz</a>.</p>
     <p><a href="/">← Zpět na hlavní stránku Vimmi</a></p>
   </div>
@@ -237,6 +237,12 @@ function topicPage(subject, topic, idx) {
   const prev = subject.topics[idx - 1];
   const next = subject.topics[idx + 1];
   const zapis = esc(topic.note);
+  // Text with its own heading is an article the tasks are about (left column); a short note is an instruction (right).
+  const intro = practiceIntro(topic);
+  const article = /<h[2-4]/.test(intro) ? intro : "";
+  const instruction = article ? "" : intro;
+  const n = topic.exercises.length;
+  const dots = topic.exercises.map((_, k) => `<button type="button" class="dot" data-dot="${k}" aria-label="Úloha ${k + 1}">${k + 1}</button>`).join("");
   const body = `
 <article class="topic">
   <header class="topic__head">
@@ -245,14 +251,28 @@ function topicPage(subject, topic, idx) {
     <p class="lead">${esc(topic.summary)}</p>
     ${topic.cermat ? `<p class="cermat-note">${mdInline(topic.cermat)}</p>` : ""}
   </header>
-  <section class="block"><h2>Výklad</h2>${md(topic.sec["Výklad"])}</section>
-  <section class="block"><h2>Příklady</h2>${md(topic.sec["Příklady"])}</section>
-  <section class="block practice" data-practice>
-    <div class="practice__head"><h2>Procvičování</h2><p class="score" data-score aria-live="polite">0 z ${topic.exercises.length} hotovo</p></div>
-    ${practiceIntro(topic)}
-    ${topic.exercises.map(exerciseHtml).join("\n")}
-    <button type="button" class="ghost" data-reset>Zkusit znovu</button>
-  </section>
+  <div class="split">
+    <div class="split__read">
+      <section class="block"><h2>Výklad</h2>${md(topic.sec["Výklad"])}</section>
+      <section class="block"><h2>Příklady</h2>${md(topic.sec["Příklady"])}</section>
+      ${article ? `<section class="block read-text"><h2>Text k úlohám</h2>${article}</section>` : ""}
+    </div>
+    <aside class="split__practice" aria-label="Procvičování">
+      <section class="block practice" data-practice>
+        <div class="practice__head"><h2>Procvičování</h2><p class="score" data-score aria-live="polite">0 z ${n} hotovo</p></div>
+        ${article ? `<p class="muted small-note">Úlohy jsou k textu vlevo (na telefonu nad úlohami).</p>` : ""}
+        ${instruction ? `<div class="muted small-note">${instruction}</div>` : ""}
+        ${topic.exercises.map(exerciseHtml).join("\n")}
+        <p class="practice__end" data-end hidden></p>
+        <nav class="ex-nav" aria-label="Úlohy">
+          <button type="button" class="ghost" data-prev>← Zpět</button>
+          <div class="dots">${dots}</div>
+          <button type="button" class="ghost" data-next>Další →</button>
+        </nav>
+        <button type="button" class="ghost" data-reset>Zkusit znovu</button>
+      </section>
+    </aside>
+  </div>
   <section class="block zapis">
     <h2>Zápis do Vimmi</h2>
     <p>Stručné zápisky k tématu. Zkopíruj je a vlož do Vimmi jako novou poznámku.</p>
@@ -279,6 +299,7 @@ function topicPage(subject, topic, idx) {
     ],
     canonical: `/skola/${subject.slug}/${topic.slug}/`,
     body,
+    wide: true,
   });
 }
 

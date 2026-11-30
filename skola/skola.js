@@ -15,14 +15,43 @@
     const exercises = [...practice.querySelectorAll(".ex")];
     const scoreEl = practice.querySelector("[data-score]");
     const result = new Map(); // exercise -> true/false
+    const dots = [...practice.querySelectorAll("[data-dot]")];
+    const prevBtn = practice.querySelector("[data-prev]");
+    const nextBtn = practice.querySelector("[data-next]");
+    const endEl = practice.querySelector("[data-end]");
+    let current = 0;
+    // One task at a time; the dots show which are done and how.
+    const show = (i) => {
+      current = Math.max(0, Math.min(exercises.length - 1, i));
+      exercises.forEach((ex, k) => (ex.hidden = k !== current));
+      dots.forEach((d, k) => {
+        d.classList.toggle("is-current", k === current);
+        d.setAttribute("aria-current", k === current ? "step" : "false");
+      });
+      if (prevBtn) prevBtn.disabled = current === 0;
+      if (nextBtn) nextBtn.textContent = current === exercises.length - 1 ? "Na začátek" : "Další →";
+    };
+    dots.forEach((d, k) => d.addEventListener("click", () => show(k)));
+    prevBtn?.addEventListener("click", () => show(current - 1));
+    nextBtn?.addEventListener("click", () => show(current === exercises.length - 1 ? 0 : current + 1));
     const updateScore = () => {
       const done = result.size;
       const right = [...result.values()].filter(Boolean).length;
       scoreEl.textContent = done < exercises.length ? `${done} z ${exercises.length} hotovo · ${right} správně` : `Hotovo: ${right} z ${exercises.length} správně`;
       scoreEl.classList.toggle("is-done", done === exercises.length);
+      if (endEl) {
+        const wrong = exercises.map((ex, k) => (result.get(ex) === false ? k + 1 : null)).filter(Boolean);
+        endEl.hidden = done < exercises.length;
+        endEl.innerHTML =
+          wrong.length === 0
+            ? "<b>Všechno správně.</b> Ulož si zápis do Vimmi a pokračuj dalším tématem."
+            : `<b>${right} z ${exercises.length} správně.</b> Podívej se znovu na úlohy ${wrong.join(", ")} a jejich vysvětlení, pak zkus kolo znovu.`;
+      }
     };
     const reveal = (ex, ok) => {
       result.set(ex, ok);
+      const dot = dots[exercises.indexOf(ex)];
+      dot?.classList.add(ok ? "is-ok" : "is-bad");
       const box = ex.querySelector(".ex__explain");
       box.dataset.verdict = ok ? "Správně." : "Tohle není ono.";
       box.classList.toggle("is-ok", ok);
@@ -109,9 +138,11 @@
         ex.querySelectorAll("input").forEach((i) => (i.value = ""));
         ex.querySelectorAll(".ex__explain, .open__right").forEach((el) => (el.hidden = true));
       }
+      dots.forEach((d) => d.classList.remove("is-ok", "is-bad"));
       updateScore();
-      exercises[0]?.scrollIntoView({ behavior: "smooth", block: "start" });
+      show(0);
     });
+    show(0);
   }
 
   // ---- the note for Vimmi ----
