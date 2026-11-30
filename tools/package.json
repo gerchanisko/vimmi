@@ -1,0 +1,9 @@
+{
+  "name": "vimmi-web-tools",
+  "private": true,
+  "type": "module",
+  "description": "Builds the learning section (skola/) from Markdown. Run: npm install --prefix tools && node tools/build-skola.mjs",
+  "dependencies": {
+    "marked": "15.0.12"
+  }
+}
